@@ -1,12 +1,12 @@
 # Report del lavoro svolto — CFD-Informed Flight Dynamics
 
-**Data:** 1 ottobre 2026. **Ambiente MATLAB verificato:** R2026a. **Stato:** fase CFD minima, simulatore longitudinale, effetto di q_pitch, sensibilita a Iyy e confronto lineare/CFD completati.
+**Data:** 4 ottobre 2026. **Ambiente MATLAB verificato:** R2026a. **Stato:** fase CFD minima, simulatore longitudinale, sensibilita aerodinamiche e ponte in assi corpo completati.
 
 ## 1. Obiettivo e perimetro attuale
 
 Il progetto collega coefficienti aerodinamici ottenuti con CFD a una simulazione di dinamica del volo. Il percorso originale prevedeva un simulatore 6-DOF; per contenere complessità e costo si è prima costruito un modello nel piano longitudinale.
 
-Sono implementati importazione della polare, interpolazione, fit locale, correzione di ala finita, piano di coda, trim, integrazione delle equazioni del moto, impulso di elevatore, analisi dei modi, stima geometrica quasi stazionaria dell’effetto di q_pitch sulla coda e sensibilita a Iyy. Non sono ancora implementati dinamica laterale, modello 6-DOF o derivate dinamiche CFD. Il confronto tra portanza CFD e lineare e ora implementato con trim distinti.
+Sono implementati importazione della polare, interpolazione, fit locale, correzione di ala finita, piano di coda, trim, integrazione delle equazioni del moto, impulso di elevatore, analisi dei modi, stima geometrica quasi stazionaria dell’effetto di q_pitch sulla coda, sensibilita a Iyy, efficienza di ala finita e campionamento CFD. Una formulazione longitudinale parallela in assi corpo prepara la struttura matematica per un futuro 6-DOF. Non sono ancora implementati dinamica laterale, modello 6-DOF o derivate dinamiche CFD.
 
 ## 2. Studio CFD del profilo
 
@@ -220,18 +220,34 @@ Il modo rapido CFD ha autovalori `-3.254556 +/- 5.917402 i`; il lento `-0.007110
 
 Nel `runProject` completato il 1 ottobre 2026, il modello lineare ha riprodotto i risultati precedenti. Per il caso CFD, `L-W=0` alla precisione riportata e `M=3.519e-14 N*m`; lo stato senza impulso e rimasto entro `1.062e-17` nelle componenti numeriche in 20 s. Per entrambi, i raccordi dello stato ai cambi di comando sono nulli alla precisione controllata. Il [riepilogo](../results/wing_lift_model_summary.txt), il [grafico delle risposte](../results/wing_lift_model_comparison.png) e la [curva dello scarto statico](../results/wing_lift_static_difference.png) raccolgono il confronto. I dati MAT sono rigenerati da `runProject`.
 
-## 11. Organizzazione, verifica e riproducibilita
+## 11. Sensibilita dell'ala finita e dei punti CFD
 
-Le funzioni sono in `src/`, i parametri in `config/`, le procedure in `scripts/` e gli esempi in `examples/`. `setupProject` configura i percorsi; `runProject` esegue tutte le analisi, inclusi il confronto di smorzamento/inerzia e quello lineare/CFD. Gli script ricavano la radice dal proprio percorso e il runner isola i loro comandi `clear`.
+L'efficienza di Oswald e stata variata negli scenari `e = 0.60, 0.70, 0.80, 0.90, 1.00`. Per ciascun valore sono stati ricalcolati la pendenza lineare, la correzione implicita CFD, i trim, l'impulso e i modi. Il trim lineare varia da **3.99904 deg** a `e=0.60` a **3.31726 deg** a `e=1.00`; la massima differenza fra le risposte di alpha lineare e CFD resta compresa fra **0.000215403 deg** e **0.000245037 deg**.
 
-Il 1 ottobre 2026 `runProject` e stato completato in MATLAB R2026a anche dopo l'aggiunta del confronto lineare/CFD. La verifica precedente dei percorsi includeva l'avvio da una cartella corrente esterna. Sono stati verificati errore di portanza al trim circa `3.39e-9 N`, momento circa `1.76e-13 N*m`, mantenimento del trim senza impulso, riproduzione del vecchio riferimento, stati finiti e continuita nei raccordi dei sei casi. Un controllo mirato ha verificato il segno del momento per `q_pitch` positivo e negativo e il mantenimento del trim prima del comando. Non sono stati ripetuti calcoli Fluent.
+La robustezza rispetto ai nove campioni disponibili e stata valutata ricostruendo a turno ciascun `cl` interno dai due vicini, senza cambiare `cd` e `cm`. Il caso piu influente e il punto a 4 deg: la massima differenza di risposta cresce a **0.000620274 deg** e il picco CFD di alpha cambia di **0.000496642 deg**. Questo leave-one-out misura la dipendenza dal campionamento e non rappresenta un intervallo d'incertezza.
 
-## 12. Limiti e lavoro successivo
+Metodi, tabelle e figure sono nel [report dedicato](REPORT_SENSIBILITA_ALA_ASSI_CORPO.md).
 
-La validazione sperimentale disponibile riguarda il profilo CFD, non la dinamica del velivolo concettuale. `Iyy` e stimato; l'effetto da `q_pitch` e una stima geometrica quasi stazionaria della sola coda, senza ritardi aerodinamici o downwash dinamico. Restano assunti geometria, coda, CG al quarto di corda, densita costante e direzione della spinta. Sono assenti resistenza di fusoliera/coda, stallo e dinamica laterale. La polare non va estrapolata fuori -4..12 deg.
+## 12. Ponte longitudinale in assi corpo
+
+E stata aggiunta una formulazione parallela con stato `[u; w; q_pitch; theta; x; h]`, asse x corpo in avanti e asse z corpo verso il basso. Le forze L e D sono trasformate in X e Z; le equazioni includono i termini di trasporto `-q*w` e `q*u`, la gravita negli assi corpo e la cinematica inerziale della posizione.
+
+Con la spinta lungo la traiettoria, il nuovo modello riproduce quello storico: le differenze massime delle risposte sono inferiori a **4.59e-8** nelle rispettive unita e gli autovalori differiscono meno di **7.34e-11 1/s**. Questa modalita e usata come controllo di regressione.
+
+Con spinta lungo l'asse x corpo, il trim lineare diventa `alpha=3.560339 deg`, elevatore `-4.804632 deg`, spinta `330.006538 N`; quello CFD diventa `alpha=3.557178 deg`, elevatore `-4.800361 deg`, spinta `329.987649 N`. Trim, impulso e modi sono verificati per entrambe le leggi di portanza. La formulazione resta longitudinale: non sono stati aggiunti coefficienti laterali fittizi.
+
+## 13. Organizzazione, verifica e riproducibilita
+
+Le funzioni sono in `src/`, i parametri in `config/`, le procedure in `scripts/` e gli esempi in `examples/`. `setupProject` configura i percorsi; `runProject` esegue tutte le analisi, inclusi i confronti di smorzamento/inerzia, portanza, sensibilita di ala finita e assi corpo. Gli script ricavano la radice dal proprio percorso e il runner isola i loro comandi `clear`.
+
+Il 4 ottobre 2026 `runProject` e stato completato in MATLAB R2026a dopo le nuove estensioni. Il caso nominale ha conservato errore di portanza circa `3.39e-9 N` e momento circa `1.76e-13 N*m`. Tutti i casi della nuova sensibilita verificano trim, relazione implicita CFD, stati finiti, mantenimento senza impulso e continuita dei raccordi. I quattro casi in assi corpo mantengono il trim e il controllo `flightpath` riproduce risposte e modi storici entro le tolleranze dichiarate. Non sono stati ripetuti calcoli Fluent.
+
+## 14. Limiti e lavoro successivo
+
+La validazione sperimentale disponibile riguarda il profilo CFD, non la dinamica del velivolo concettuale. `Iyy` e stimato; l'effetto da `q_pitch` e una stima geometrica quasi stazionaria della sola coda, senza ritardi aerodinamici o downwash dinamico. Restano assunti geometria, coda, CG al quarto di corda e densita costante. Sono assenti resistenza di fusoliera/coda, stallo e dinamica laterale. La polare non va estrapolata fuori -4..12 deg. Il nuovo stato in assi corpo non rende il modello 6-DOF.
 
 Prossime attivita:
 
-1. Valutare la sensibilita del confronto alle ipotesi di ala finita e ai dati CFD disponibili.
-2. Affinare `Iyy` se diventano disponibili dati del velivolo; la sensibilita a valori ipotetici e gia stata svolta.
-3. Valutare il 6-DOF solo se saranno disponibili forze e momenti sugli altri assi.
+1. Definire convenzioni, dati e modelli per forza laterale, rollio e imbardata (`CY`, `Cl`, `Cn`) prima di implementare il 6-DOF.
+2. Completare la matrice d'inerzia e affinare `Iyy` se diventano disponibili dati del velivolo.
+3. Conservare il modello longitudinale storico e il caso `flightpath` come regressioni durante la futura estensione.

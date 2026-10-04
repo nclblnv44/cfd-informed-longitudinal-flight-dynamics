@@ -15,6 +15,8 @@ function runProject()
         "analyseElevatorResponse.m"
         "comparePitchDampingAndInertia.m"
         "compareWingLiftModels.m"
+        "compareFiniteWingSensitivity.m"
+        "compareLongitudinalBodyAxes.m"
     ];
 
     for k = 1:numel(steps)

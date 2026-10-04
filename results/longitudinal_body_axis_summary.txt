@@ -1,0 +1,36 @@
+PONTE LONGITUDINALE IN ASSI CORPO
+Stato: [u, w, q_pitch, theta, x, h]. Assi: x avanti, z in basso.
+flightpath verifica il modello storico; body prepara la convenzione 6-DOF.
+
+Modello  Spinta      alpha_trim  delta_e_trim  T_trim     max|dAlpha|  max|q|     max|dV|   dH(20s)
+                     deg         deg           N          deg          deg/s      m/s       m
+linear   flightpath    3.572781     -4.821444  330.350994     0.346727   1.639474   0.306579  -1.275307
+linear   body          3.560339     -4.804632  330.006538     0.346328   1.639967   0.308087  -1.274723
+cfd      flightpath    3.569632     -4.817190  330.332486     0.346948   1.639197   0.306036  -1.273673
+cfd      body          3.557178     -4.800361  329.987649     0.346550   1.639691   0.307543  -1.273114
+
+Equivalenza flightpath con il modello storico:
+linear: max dV=1.041e-08, dgamma=4.548e-09, dtheta=9.639e-09, dq=4.587e-08, dh=3.713e-08; dlambda=1.565e-11
+cfd: max dV=1.031e-08, dgamma=4.280e-09, dtheta=9.366e-09, dq=4.322e-08, dh=3.604e-08; dlambda=7.340e-11
+
+Controlli body:
+linear/flightpath: residuo=3.387e-09 N, M=1.760e-13 N*m, tenuta=1.740e-10, raccordo=0.000e+00
+  lambda=-3.257524043 +5.917321103i [1/s]
+  lambda=-3.257524043 -5.917321103i [1/s]
+  lambda=-0.007106227 +0.237723781i [1/s]
+  lambda=-0.007106227 -0.237723781i [1/s]
+linear/body: residuo=-3.638e-12 N, M=1.584e-13 N*m, tenuta=1.177e-12, raccordo=0.000e+00
+  lambda=-3.262793805 +5.917185318i [1/s]
+  lambda=-3.262793805 -5.917185318i [1/s]
+  lambda=-0.007083369 +0.237224683i [1/s]
+  lambda=-0.007083369 -0.237224683i [1/s]
+cfd/flightpath: residuo=0.000e+00 N, M=3.519e-14 N*m, tenuta=2.310e-18, raccordo=0.000e+00
+  lambda=-3.254556114 +5.917402143i [1/s]
+  lambda=-3.254556114 -5.917402143i [1/s]
+  lambda=-0.007109668 +0.237771587i [1/s]
+  lambda=-0.007109668 -0.237771587i [1/s]
+cfd/body: residuo=0.000e+00 N, M=1.056e-13 N*m, tenuta=2.442e-15, raccordo=0.000e+00
+  lambda=-3.259825635 +5.917268980i [1/s]
+  lambda=-3.259825635 -5.917268980i [1/s]
+  lambda=-0.007086793 +0.237272751i [1/s]
+  lambda=-0.007086793 -0.237272751i [1/s]

@@ -24,6 +24,11 @@ function aircraft = aircraftParameters()
     aircraft.V0 = 52;            % [m/s]
     aircraft.rho = 1.225;        % [kg/m^3]
 
+    % Il modello storico applica la spinta lungo la traiettoria. La nuova
+    % formulazione in assi corpo puo usare anche "body" senza modificare
+    % le analisi precedenti.
+    aircraft.thrustDirection = "flightpath";
+
     %% Piano di coda
     aircraft.St = 3;             % [m^2]
     aircraft.lt = 3;             % [m]

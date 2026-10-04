@@ -1,0 +1,24 @@
+SENSIBILITA ALA FINITA E ROBUSTEZZA DEI PUNTI CFD
+e e variato come scenario, non come incertezza misurata.
+Leave-one-out: solo cl interno e ricostruito dai due vicini; cd e cm restano nominali.
+
+e     alphaL    alphaCFD  dAlphaTrim  maxDiffRisposta  maxdAlphaL  maxdAlphaCFD  maxqL     maxqCFD
+      deg       deg       deg         deg               deg         deg           deg/s     deg/s
+0.60   3.99904   3.99590   -0.003146      0.000215403    0.357357      0.357572   1.618988   1.618918
+0.70   3.75540   3.75226   -0.003147      0.000222563    0.352104      0.352324   1.632844   1.632607
+0.80   3.57278   3.56963   -0.003148      0.000222064    0.346727      0.346948   1.639474   1.639197
+0.90   3.43080   3.42765   -0.003149      0.000234356    0.342050      0.342284   1.645203   1.644903
+1.00   3.31726   3.31411   -0.003149      0.000245037    0.338120      0.338365   1.650156   1.649832
+
+Leave-one-out a e=0.80:
+alpha  clOriginale  clRicostruito  a0          dAlphaTrim  maxDiffRisposta  dPiccoAlphaCFD
+deg                              rad^-1      deg         deg               deg
+   -2   -0.2221437     -0.2215850    6.349401   -0.002718      0.000203593    +0.000000000
+   +0   -0.0000051     -0.0000049    6.351001   -0.003148      0.000222064    +0.000000000
+   +2   +0.2221340     +0.2215750    6.349400   -0.000430      0.000018439    -0.000185035
+   +4   +0.4431551     +0.4416627    6.342451   -0.006941      0.000620274    +0.000496642
+   +6   +0.6611915     +0.6583432    6.351001   -0.003148      0.000222064    +0.000000000
+   +8   +0.8735313     +0.8690497    6.351001   -0.003148      0.000222064    +0.000000000
+  +10   +1.0769078     +1.0696725    6.351001   -0.003148      0.000222064    +0.000000000
+
+Massimo leave-one-out della differenza di risposta: 0.000620274 deg
