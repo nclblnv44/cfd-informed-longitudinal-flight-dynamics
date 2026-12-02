@@ -5,7 +5,7 @@ function trim = computeLongitudinalBodyTrim( ...
     V = aircraft.V0;
     W = aircraft.weight;
     direction = string(aircraft.thrustDirection);
-    limits_rad = deg2rad([min(polar.alpha_deg), max(polar.alpha_deg)]);
+    [limits_rad, ~, ~, model] = longitudinalAlphaDomain(aircraft, polar);
     residual = @(alpha_rad) trimResidual( ...
         alpha_rad, V, W, direction, aircraft, polar, aWing, alpha0L_rad);
     lowerResidual = residual(limits_rad(1));
@@ -40,7 +40,7 @@ function trim = computeLongitudinalBodyTrim( ...
         0, state0, thrust, deltaElevator_rad, ...
         aircraft, polar, aWing, alpha0L_rad);
 
-    trim.wingLiftModel = string(aircraft.wingLiftModel);
+    trim.wingLiftModel = model;
     trim.thrustDirection = direction;
     trim.V = V;
     trim.alpha_rad = alpha_rad;

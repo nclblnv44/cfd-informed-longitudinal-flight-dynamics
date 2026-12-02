@@ -24,6 +24,8 @@ function runProject()
         runStep(fullfile(projectFolder, "scripts", steps(k)));
     end
 
+    runAcademicStudy();
+
     fprintf("\nProcedura completata. Risultati in:\n%s\n", ...
         fullfile(projectFolder, "results"));
 end

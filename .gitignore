@@ -12,6 +12,8 @@
 # Regenerated MATLAB data and local logs
 /data/*.mat
 /results/*.mat
+/results/academic/
+/results/verification/
 *.asv
 *.log
 *.tmp

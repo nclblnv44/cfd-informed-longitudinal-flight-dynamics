@@ -11,7 +11,7 @@ function trim = computeLongitudinalTrim( ...
 
     residual = @(alpha_rad) verticalForceResidual( ...
         alpha_rad, qbar, W, aircraft, polar, aWing, alpha0L_rad);
-    limits_rad = deg2rad([min(polar.alpha_deg), max(polar.alpha_deg)]);
+    [limits_rad, ~, ~, model] = longitudinalAlphaDomain(aircraft, polar);
     lowerResidual = residual(limits_rad(1));
     upperResidual = residual(limits_rad(2));
     if lowerResidual * upperResidual > 0
@@ -44,10 +44,6 @@ function trim = computeLongitudinalTrim( ...
         V, alpha_rad, deltaElevator_rad, ...
         aircraft, polar, aWing, alpha0L_rad);
 
-    model = "linear";
-    if isfield(aircraft, "wingLiftModel")
-        model = string(aircraft.wingLiftModel);
-    end
     trim.wingLiftModel = model;
     trim.V = V;
     trim.rho = aircraft.rho;

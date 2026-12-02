@@ -8,3 +8,4 @@
 *.csv text eol=lf
 *.json text eol=lf
 /data/cfd_results.csv binary
+/data/reference/CLCD_Ladson_expdata.dat -text

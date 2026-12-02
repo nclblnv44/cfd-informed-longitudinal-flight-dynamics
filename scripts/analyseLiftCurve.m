@@ -18,10 +18,8 @@ cl_cfd = polar.cl(linearRows);
 alpha_rad = deg2rad(alpha_deg);
 
 %% Adattamento della retta cl = a0 * alpha + b
-fitCoefficients = polyfit(alpha_rad, cl_cfd, 1);
-a0 = fitCoefficients(1);       % pendenza della portanza [rad^-1]
-b = fitCoefficients(2);        % cl previsto a alpha = 0
-alpha0L_rad = -b / a0;         % angolo di portanza nulla [rad]
+[a0, alpha0L_rad, b] = fitSectionLift(polar);
+fitCoefficients = [a0, b];
 alpha0L_deg = rad2deg(alpha0L_rad);
 
 % Valori della retta calcolati negli stessi punti CFD.

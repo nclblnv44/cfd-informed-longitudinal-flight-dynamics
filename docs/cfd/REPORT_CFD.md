@@ -44,7 +44,7 @@ Tutti questi punti hanno soddisfatto il criterio pratico adottato sulla stabilit
 
 ![Polari e confronto sperimentale](figures/polar_validation.png)
 
-## Confronto con gli esperimenti
+## Confronto storico con gli esperimenti
 
 Sui nove angoli calcolati, rispetto alla media dei tre dataset Ladson con diversa rugosità di trip:
 
@@ -55,7 +55,7 @@ Sui nove angoli calcolati, rispetto alla media dei tre dataset Ladson con divers
 - A 0°: cd CFD **0,008059**, media sperimentale **0,008076**.
 - A 10°: cl CFD **1,07691**, media sperimentale **1,06283**; cd CFD **0,012891**, media sperimentale **0,011689**.
 
-La tabella punto per punto con i valori sperimentali copiati resta nell'archivio di sviluppo, fuori dal repository pubblico; per i dati originali si veda il link NASA TMR sopra. La dispersione fra esperimenti cresce avvicinandosi allo stallo; questa campagna si ferma a 12° e non pretende di descrivere lo stallo.
+La dispersione fra esperimenti cresce avvicinandosi allo stallo. Questa campagna termina a 12°. Il [benchmark corrente](../ACADEMIC_STUDY.md) rigenera il confronto sugli otto angoli coperti da tutte e tre le serie e riporta il punto a −4° con copertura parziale. [Dati e provenienza](../../data/PROVENIENZA.md)
 
 ## Sensibilità alla mesh
 
@@ -66,6 +66,8 @@ La tabella punto per punto con i valori sperimentali copiati resta nell'archivio
 | 897×257 | 229.376 | 0,008159 ± 0,000009 |
 
 La variazione di cd è circa **2,6%** dalla mesh grossolana alla media e **1,2%** dalla media alla fine. La mesh fine non ha soddisfatto il criterio di stabilità entro 800 iterazioni; il suo valore è quindi la media delle ultime 200 iterazioni e la deviazione standard è indicata in tabella. Non è stato calcolato un GCI formale. Per un progetto minimo, la mesh intermedia offre il miglior compromesso fra costo, stabilità e accordo sperimentale.
+
+Il controllo successivo confronta con Ladson tutte le righe disponibili a 0° e 10°. A 10° sono disponibili le mesh grossolana e media. Le storie iterative originali servono per verificare la stabilità di entrambe le forze e completare il confronto sulle tre mesh. [Tabella delle evidenze disponibili](../../results/verification_preview/fluent_evidence.csv) · [Verifica mirata](../VERIFICATION_STUDY.md)
 
 ![Sensibilità della resistenza alla mesh](figures/mesh_sensitivity.png)
 
@@ -99,6 +101,6 @@ I coefficienti con piena precisione sono in [`linear_model.json`](../../data/ref
 
 ## Materiale nel repository pubblico
 
-Sono inclusi il CSV CFD prodotto nel progetto, le condizioni del caso, i fit originari, le metriche riassuntive e le figure del report. I dati sperimentali grezzi e la tabella punto per punto che li copia restano fuori dal repository; la fonte è la pagina NASA TMR citata sopra. Mesh, file di caso e soluzione Fluent e script della campagna rimangono nell'archivio di sviluppo esterno.
+Sono inclusi il CSV CFD prodotto nel progetto, il file sperimentale NASA TMR, le condizioni del caso, i fit originari, le metriche storiche e le figure del report. Mesh, file di caso e soluzione Fluent e script della campagna rimangono nell'archivio di sviluppo esterno.
 
 La fase CFD minima è completa. Il lavoro MATLAB successivo comprende ala finita, trim, dinamica longitudinale e confronto della portanza lineare con quella CFD; vedere il [report aggiornato](../REPORT_PROGETTO.md). Il 6-DOF rimane un eventuale sviluppo futuro.

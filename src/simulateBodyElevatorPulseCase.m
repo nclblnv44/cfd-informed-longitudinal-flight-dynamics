@@ -1,11 +1,25 @@
 function simulation = simulateBodyElevatorPulseCase( ...
-    aircraft, trim, polar, aWing, alpha0L_rad)
+    aircraft, trim, polar, aWing, alpha0L_rad, options)
 %SIMULATEBODYELEVATORPULSECASE Impulso nel modello in assi corpo.
+
+    arguments
+        aircraft (1,1) struct
+        trim (1,1) struct
+        polar table
+        aWing (1,1) double
+        alpha0L_rad (1,1) double
+        options.EndTime (1,1) double {mustBeFinite, mustBeGreaterThan(options.EndTime, 2.5)} = 20
+        options.Amplitude_deg (1,1) double {mustBeFinite} = -0.5
+        options.SampleStep (1,1) double {mustBeFinite, mustBeNonnegative} = 0
+        options.RelTol (1,1) double {mustBeFinite, mustBePositive} = 1e-8
+        options.AbsTol (1,1) double {mustBeFinite, mustBePositive} = 1e-10
+        options.MaxStep (1,1) double {mustBeFinite, mustBePositive} = 0.02
+    end
 
     pulseStart = 2;
     pulseEnd = 2.5;
-    simulationEnd = 20;
-    pulseAmplitude_deg = -0.5;
+    simulationEnd = options.EndTime;
+    pulseAmplitude_deg = options.Amplitude_deg;
     deltaTrim_rad = trim.deltaElevator_rad;
     deltaPulse_rad = deltaTrim_rad + deg2rad(pulseAmplitude_deg);
     thrust = trim.thrust;
@@ -20,7 +34,14 @@ function simulation = simulateBodyElevatorPulseCase( ...
 
     timeBoundaries = [0; pulseStart; pulseEnd; simulationEnd];
     elevatorBySegment = [deltaTrim_rad; deltaPulse_rad; deltaTrim_rad];
-    options = odeset("RelTol", 1e-8, "AbsTol", 1e-10, "MaxStep", 0.02);
+    solverOptions = odeset("RelTol", options.RelTol, ...
+        "AbsTol", options.AbsTol, "MaxStep", options.MaxStep);
+    commonTimes = [];
+    if options.SampleStep > 0
+        commonTimes = 0:options.SampleStep:simulationEnd;
+        % Insert segment boundaries explicitly to avoid duplicate samples.
+        commonTimes = commonTimes(~any(abs(commonTimes - timeBoundaries) < 1e-12, 1));
+    end
     time = [];
     states = [];
     segmentInitialState = state0;
@@ -33,9 +54,19 @@ function simulation = simulateBodyElevatorPulseCase( ...
         dynamics = @(t, state) longitudinalBodyDynamics( ...
             t, state, thrust, deltaSegment_rad, ...
             aircraft, polar, aWing, alpha0L_rad);
-        [timeSegment, statesSegment] = ode45( ...
-            dynamics, timeBoundaries(segment:segment + 1).', ...
-            segmentInitialState, options);
+        startTime = timeBoundaries(segment);
+        endTime = timeBoundaries(segment + 1);
+        interiorTimes = commonTimes(commonTimes > startTime & commonTimes < endTime);
+        [timeSegment, statesSegment] = ode45(dynamics, ...
+            [startTime, interiorTimes, endTime], segmentInitialState, solverOptions);
+        if timeSegment(end) ~= endTime || any(~isfinite(statesSegment), "all")
+            error("simulateBodyElevatorPulseCase:Incomplete", ...
+                "The integration did not return a finite trajectory through t = %.3f s.", endTime);
+        end
+        if options.SampleStep > 0 && isempty(interiorTimes)
+            timeSegment = timeSegment([1, end]);
+            statesSegment = statesSegment([1, end], :);
+        end
         segmentInitialState = statesSegment(end, :).';
         segmentEndStates(segment, :) = segmentInitialState.';
         if segment > 1

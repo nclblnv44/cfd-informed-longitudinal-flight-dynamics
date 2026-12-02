@@ -7,13 +7,18 @@ function [CL, CD, Cm] = airfoilCoefficients(alpha_deg, polar)
     % Tolleranza per piccoli errori numerici [gradi]
     tolerance = 1e-10;
 
+    if any(~isfinite(alpha_deg), "all")
+        error("airfoilCoefficients:NonFiniteAlpha", "Angle of attack must be finite.");
+    end
+
     % Blocca gli angoli realmente fuori dall'intervallo
     outsideRange = ...
         alpha_deg < alpha_min - tolerance | ...
         alpha_deg > alpha_max + tolerance;
 
     if any(outsideRange, "all")
-        error("Angolo d'attacco fuori dall'intervallo CFD [%.1f°, %.1f°].", ...
+        error("airfoilCoefficients:OutOfRange", ...
+            "Angolo d'attacco fuori dall'intervallo CFD [%.1f°, %.1f°].", ...
             alpha_min, alpha_max);
     end
 

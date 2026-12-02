@@ -8,26 +8,8 @@ addpath(projectFolder);
 setupProject();
 dataFile = fullfile(projectFolder, "data", "cfd_results.csv");
 
-%% Lettura del CSV
-data = readtable(dataFile);
-
-%% Selezione della mesh consigliata
 selectedMesh = "449x129";
-
-rows = string(data.mesh) == selectedMesh;
-polar = data(rows, :);
-
-%% Ordinamento per angolo d'attacco
-polar = sortrows(polar, "alpha_deg");
-
-%% Controlli
-if height(polar) ~= 9
-    error("Numero inatteso di punti CFD: %d", height(polar));
-end
-
-if any(isnan(polar.cl)) || any(isnan(polar.cd)) || any(isnan(polar.cm))
-    error("La polare contiene valori mancanti.");
-end
+polar = loadCfdPolar(dataFile);
 
 fprintf("Mesh selezionata: %s\n", selectedMesh);
 fprintf("Numero di punti: %d\n", height(polar));
